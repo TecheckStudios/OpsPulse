@@ -12,3 +12,6 @@ local.properties
 DerivedData/
 *.xcuserstate
 xcuserdata/
+
+# Local OpsPulse API database
+backend/data/

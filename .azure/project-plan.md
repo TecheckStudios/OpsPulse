@@ -2,13 +2,14 @@
 
 ## Goal
 
-Implement the screens in the shared OpsPulse Figma file as separate Android, iOS, and Windows App/browser projects. The user approved this initial architecture and a local sample-data prototype without a backend.
+Implement the shared OpsPulse Figma screens as separate Android, iOS, and Windows App/browser projects, then provide company/site-scoped live operations data for manufacturing teams. Companies configure tracked metrics, record readings, view current alerts, and coordinate maintenance requests through one shared lifecycle.
 
 ## Platform structure
 
 - `android/`: Kotlin and Jetpack Compose native app.
 - `ios/`: Swift and SwiftUI native app.
 - `Windows App/`: React, TypeScript, and Vite browser app.
+- `backend/`: Node.js API with SQLite persistence, session authentication, simulated demo telemetry, and Server-Sent Events.
 
 ## Screens
 
@@ -19,7 +20,12 @@ Implement the screens in the shared OpsPulse Figma file as separate Android, iOS
 ## Scope and implementation notes
 
 - Each screen is reachable through platform-native navigation or web navigation.
-- Use local sample records and in-app state; do not add a remote API or authentication backend.
+- Tenant scope comes from the authenticated user session; API operations validate company/site ownership.
+- Support multiple companies and sites, team logins, configurable metric definitions and thresholds, equipment, readings, derived alerts, and maintenance requests.
+- Use the explicitly fictional Northstar demo company for simulated readings. Do not represent simulated data as a real sensor/SCADA integration.
+- Maintenance requests follow Submitted → Assigned → In progress → Completed.
+- The web client uses live server events; native clients refresh shared API data every 30 seconds.
+- Keep the API's default local binding and demo credentials development-only. A production deployment still needs TLS, production identity, backups, monitoring, data-retention policies, and a managed database.
 - Preserve the dark navy, pale cyan cards, and teal action styling visible in the Figma board.
-- Build and validate the web project locally. Android and iOS source projects should be structured for their native IDEs; iOS compilation requires macOS/Xcode.
+- Validate the backend with Node's built-in test runner and build the web client. Native builds require Android Studio/SDK and macOS/Xcode, respectively.
 - Detailed content not visible in the browser board should be kept consistent with screen names and the shared operations-management domain rather than presented as confirmed design detail.

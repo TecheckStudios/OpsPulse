@@ -8,33 +8,102 @@ export type ScreenId =
   | "team_access"
   | "settings";
 
-export type Status = "Operational" | "Attention" | "Critical" | "Scheduled" | "Overdue";
+export type AssetStatus = "Operational" | "Attention" | "Critical";
+export type RequestStatus = "Submitted" | "Assigned" | "In progress" | "Completed";
+
+export interface MetricReading {
+  id: string;
+  name: string;
+  unit: string;
+  lowThreshold: number | null;
+  highThreshold: number | null;
+  latest: { value: number; recordedAt: string } | null;
+}
 
 export interface Asset {
   id: string;
   name: string;
   category: string;
   location: string;
-  status: Status;
-  uptime: string;
-  nextService: string;
-  temperature: string;
+  status: AssetStatus;
+  metrics: MetricReading[];
 }
 
-export interface WorkOrder {
-  title: string;
+export interface WorkRequest {
+  id: string;
+  assetId: string;
   asset: string;
-  assignee: string;
-  status: Status;
-  due: string;
+  title: string;
+  description: string;
+  priority: "Low" | "Normal" | "High" | "Urgent";
+  status: RequestStatus;
+  requestedById: string;
+  requestedBy: string;
+  assignedToId: string | null;
+  assignedTo: string | null;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface Alert {
-  title: string;
+  id: string;
+  assetId: string;
   asset: string;
+  metric: string;
+  value: number;
+  unit: string;
+  threshold: number;
+  severity: "Critical" | "High";
+  recordedAt: string;
   message: string;
-  severity: "Critical" | "High" | "Medium";
-  time: string;
+}
+
+export interface User {
+  id: string;
+  companyId: string;
+  companyName: string;
+  siteId: string;
+  name: string;
+  email: string;
+  role: string;
+}
+
+export interface Site {
+  id: string;
+  name: string;
+}
+
+export interface TeamMember {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+}
+
+export interface MetricDefinition {
+  id: string;
+  name: string;
+  unit: string;
+  lowThreshold: number | null;
+  highThreshold: number | null;
+}
+
+export interface DashboardData {
+  site: Site;
+  activeEquipment: number;
+  operational: number;
+  needsAttention: number;
+  critical: number;
+  openRequests: number;
+  activeAlerts: number;
+  recentReadings: {
+    id: string;
+    asset: string;
+    metric: string;
+    unit: string;
+    value: number;
+    recordedAt: string;
+  }[];
 }
 
 export const screens: { id: ScreenId; label: string; icon: string }[] = [
@@ -46,40 +115,4 @@ export const screens: { id: ScreenId; label: string; icon: string }[] = [
   { id: "reports", label: "Reports", icon: "▤" },
   { id: "team_access", label: "Team access", icon: "♧" },
   { id: "settings", label: "Settings", icon: "☷" },
-];
-
-export const assets: Asset[] = [
-  { id: "CV-04", name: "Conveyor 04", category: "Conveyor", location: "Production line A", status: "Attention", uptime: "94.8%", nextService: "Today", temperature: "72°C" },
-  { id: "PS-A1", name: "Pump Station A", category: "Pump", location: "Utilities · North", status: "Operational", uptime: "99.2%", nextService: "Jun 24", temperature: "48°C" },
-  { id: "PL-02", name: "Press Line 02", category: "Press", location: "Production line B", status: "Critical", uptime: "82.1%", nextService: "Overdue", temperature: "89°C" },
-  { id: "CH-01", name: "Chiller Unit 01", category: "HVAC", location: "Roof · Building 1", status: "Operational", uptime: "98.7%", nextService: "Jun 28", temperature: "41°C" },
-  { id: "RB-03", name: "Robotic Arm 03", category: "Robotics", location: "Assembly · East", status: "Operational", uptime: "97.5%", nextService: "Jul 02", temperature: "56°C" },
-];
-
-export const workOrders: WorkOrder[] = [
-  { title: "Inspect bearing", asset: "Conveyor 04", assignee: "Jordan Lee", status: "Overdue", due: "Today, 10:30 AM" },
-  { title: "Replace filter", asset: "Pump Station A", assignee: "Sam Rivera", status: "Scheduled", due: "Today, 1:00 PM" },
-  { title: "Safety check", asset: "Press Line 02", assignee: "Taylor Kim", status: "Critical", due: "Today, 3:30 PM" },
-];
-
-export const alerts: Alert[] = [
-  { title: "Bearing temperature high", asset: "Conveyor 04", message: "Temperature reached 72°C, above the 65°C operating threshold.", severity: "Critical", time: "8 min ago" },
-  { title: "Hydraulic pressure drop", asset: "Press Line 02", message: "Pressure has fallen 18% below its 24-hour average.", severity: "High", time: "32 min ago" },
-  { title: "Filter replacement due", asset: "Pump Station A", message: "Scheduled maintenance is due within the next 24 hours.", severity: "Medium", time: "1 hour ago" },
-];
-
-export const weeklyActivity = [
-  { day: "Mon", value: 44 },
-  { day: "Tue", value: 68 },
-  { day: "Wed", value: 52 },
-  { day: "Thu", value: 82 },
-  { day: "Fri", value: 63 },
-  { day: "Sat", value: 38 },
-  { day: "Sun", value: 55 },
-];
-
-export const team = [
-  { name: "Jordan Lee", role: "Maintenance lead", email: "jordan.lee@opspulse.io", initials: "JL" },
-  { name: "Sam Rivera", role: "Technician", email: "sam.rivera@opspulse.io", initials: "SR" },
-  { name: "Taylor Kim", role: "Safety manager", email: "taylor.kim@opspulse.io", initials: "TK" },
 ];
